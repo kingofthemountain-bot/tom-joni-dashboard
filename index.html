@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tom & Joni: Level Up! - Production Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --purple-primary: #8B5CF6;
+            --purple-dark: #6D28D9;
+            --purple-light: #A78BFA;
+            --blue-primary: #3B82F6;
+            --blue-dark: #1E40AF;
+            --yellow-accent: #FCD34D;
+            --bg-dark: #0F172A;
+            --bg-card: #1E293B;
+            --bg-hover: #334155;
+            --text-primary: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --border-color: #475569;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1a2e 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--purple-dark) 0%, var(--blue-dark) 100%);
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(139, 92, 246, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(59, 130, 246, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        header .subtitle {
+            font-size: 1.2rem;
+            color: var(--yellow-accent);
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--yellow-accent);
+        }
+
+        .stat-card .label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* Timeline */
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .timeline-step {
+            text-align: center;
+            flex: 1;
+            position: relative;
+        }
+
+        .timeline-step::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--purple-light);
+            z-index: -1;
+        }
+
+        .timeline-step:first-child::before {
+            left: 50%;
+        }
+
+        .timeline-step:last-child::before {
+            right: 50%;
+        }
+
+        .timeline-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--purple-primary), var(--blue-primary));
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .timeline-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Stage Sections */
+        .stage {
+            background: var(--bg-card);
+            border-radius: 16px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .stage:hover {
+            border-color: var(--purple-light);
+            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.2);
+        }
+
+        .stage-header {
+            padding: 25px 30px;
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .stage-header:hover {
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.3), rgba(59, 130, 246, 0.3));
+        }
+
+        .stage-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stage-icon {
+            font-size: 2rem;
+        }
+
+        .stage-title h2 {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+        }
+
+        .toggle-icon {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .stage.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .stage-content {
+            padding: 30px;
+            max-height: 5000px;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.3s ease;
+        }
+
+        .stage.collapsed .stage-content {
+            max-height: 0;
+            padding: 0 30px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--purple-primary), var(--blue-primary));
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, var(--blue-primary), var(--purple-primary));
+        }
+
+        /* Gallery Grid */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            background: var(--bg-hover);
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.3);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            padding: 15px;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Audio Player */
+        .audio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .audio-item {
+            background: var(--bg-hover);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .audio-item h4 {
+            margin-bottom: 10px;
+            color: var(--purple-light);
+            font-size: 1rem;
+        }
+
+        .audio-item audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .audio-meta {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        /* Video Player */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .video-item {
+            background: var(--bg-hover);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .video-item h4 {
+            margin-bottom: 15px;
+            color: var(--purple-light);
+            font-size: 1.2rem;
+        }
+
+        .video-item video {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .video-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Final Film Section */
+        .final-film {
+            text-align: center;
+        }
+
+        .final-film video {
+            max-width: 100%;
+            width: 900px;
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(139, 92, 246, 0.3);
+            margin: 20px 0;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 12px;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            font-size: 3rem;
+            color: white;
+            cursor: pointer;
+            z-index: 10000;
+        }
+
+        /* Info Cards */
+        .info-card {
+            background: rgba(139, 92, 246, 0.1);
+            border-left: 4px solid var(--purple-primary);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .info-card h3 {
+            color: var(--purple-light);
+            margin-bottom: 10px;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-card li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .info-card li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--yellow-accent);
+            font-weight: bold;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--yellow-accent);
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Screenplay */
+        .screenplay {
+            background: var(--bg-hover);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .screenplay h3 {
+            color: var(--yellow-accent);
+            margin-top: 20px;
+        }
+
+        /* Cost Breakdown */
+        .cost-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .cost-item {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .cost-item .tool {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .cost-item .price {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--yellow-accent);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .timeline {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .timeline-step::before {
+                display: none;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stage-title h2 {
+                font-size: 1.3rem;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--purple-primary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--purple-light);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🎮 Tom & Joni: Level Up! 🐙</h1>
+            <p class="subtitle">Complete Production Dashboard & Asset Review</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="number">60s</div>
+                    <div class="label">Film Duration</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">~$7</div>
+                    <div class="label">Total Cost</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">1.5h</div>
+                    <div class="label">Production Time</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">6</div>
+                    <div class="label">Production Stages</div>
+                </div>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-step">
+                    <div class="timeline-icon">📝</div>
+                    <div class="timeline-label">Screenplay</div>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-icon">🎨</div>
+                    <div class="timeline-label">Characters</div>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-icon">🎵</div>
+                    <div class="timeline-label">Music</div>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-icon">🎤</div>
+                    <div class="timeline-label">Voices</div>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-icon">🎬</div>
+                    <div class="timeline-label">Scenes</div>
+                </div>
+                <div class="timeline-step">
+                    <div class="timeline-icon">🎉</div>
+                    <div class="timeline-label">Final</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stage 1: Screenplay -->
+        <div class="stage">
+            <div class="stage-header" onclick="toggleStage(this)">
+                <div class="stage-title">
+                    <span class="stage-icon">📝</span>
+                    <h2>Stage 1: Screenplay Development</h2>
+                </div>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="stage-content">
+                <div class="info-card">
+                    <h3>Screenplay Details</h3>
+                    <ul>
+                        <li><strong>Duration:</strong> 60 seconds (5 scenes)</li>
+                        <li><strong>Language:</strong> Hebrew (עברית) with English subtitles</li>
+                        <li><strong>Genre:</strong> Animated Short / Family / Gaming</li>
+                        <li><strong>Theme:</strong> Friendship, perseverance, learning together</li>
+                        <li><strong>Characters:</strong> Tom (young gamer) & Joni (purple octopus AI)</li>
+                    </ul>
+                </div>
+
+                <h3 style="margin-top: 30px; color: var(--purple-light);">Scene Breakdown</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Scene</th>
+                            <th>Duration</th>
+                            <th>Timing</th>
+                            <th>Key Beat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Scene 1: The Defeat</td>
+                            <td>10 sec</td>
+                            <td>0:00-0:10</td>
+                            <td>Tom loses game - frustrated</td>
+                        </tr>
+                        <tr>
+                            <td>Scene 2: Joni Appears</td>
+                            <td>13 sec</td>
+                            <td>0:10-0:23</td>
+                            <td>Joni materializes - offers help</td>
+                        </tr>
+                        <tr>
+                            <td>Scene 3: Training Montage</td>
+                            <td>14 sec</td>
+                            <td>0:23-0:37</td>
+                            <td>Learning & growth together</td>
+                        </tr>
+                        <tr>
+                            <td>Scene 4: The Victory</td>
+                            <td>13 sec</td>
+                            <td>0:37-0:50</td>
+                            <td>Tom wins - applies lessons</td>
+                        </tr>
+                        <tr>
+                            <td>Scene 5: Celebration</td>
+                            <td>10 sec</td>
+                            <td>0:50-1:00</td>
+                            <td>Friendship & joy triumph</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="margin-top: 30px;">
+                    <a href="assets/screenplay/tom-joni-screenplay.md" download class="btn btn-download">
+                        📄 Download Full Screenplay (Markdown)
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 2: Character Design -->
+        <div class="stage">
+            <div class="stage-header" onclick="toggleStage(this)">
+                <div class="stage-title">
+                    <span class="stage-icon">🎨</span>
+                    <h2>Stage 2: Character Design</h2>
+                </div>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="stage-content">
+                <div class="info-card">
+                    <h3>Character Design Specs</h3>
+                    <ul>
+                        <li><strong>Tool:</strong> Flux Pro (via Replicate API)</li>
+                        <li><strong>Total Images:</strong> 12 high-res PNG files (6 Tom + 6 Joni)</li>
+                        <li><strong>Style:</strong> Comic-book aesthetic, vibrant colors, expressive poses</li>
+                        <li><strong>Cost:</strong> ~$1-2 (API generation)</li>
+                        <li><strong>Generation Time:</strong> ~15 minutes</li>
+                    </ul>
+                </div>
+
+                <h3 style="margin-top: 30px; color: var(--purple-light);">Tom - Young Gamer (6 Poses)</h3>
+                <div class="gallery">
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/tom/tom_1_frustrated.png')">
+                        <img src="assets/characters/tom/tom_1_frustrated.png" alt="Tom Frustrated">
+                        <div class="gallery-label">1. Frustrated</div>
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/tom/tom_2_focused.png')">
+                        <img src="assets/characters/tom/tom_2_focused.png" alt="Tom Focused">
+                        <div class="gallery-label">2. Focused</div>
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/tom/tom_3_learning.png')">
+                        <img src="assets/characters/tom/tom_3_learning.png" alt="Tom Learning">
+                        <div class="gallery-label">3. Learning</div>
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/tom/tom_4_excited.png')">
+                        <img src="assets/characters/tom/tom_4_excited.png" alt="Tom Excited">
+                        <div class="gallery-label">4. Excited</div>
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/tom/tom_5_winning.png')">
+                        <img src="assets/characters/tom/tom_5_winning.png" alt="Tom Winning">
+                        <div class="gallery-label">5. Winning</div>
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/tom/tom_6_celebrating.png')">
+                        <img src="assets/characters/tom/tom_6_celebrating.png" alt="Tom Celebrating">
+                        <div class="gallery-label">6. Celebrating</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 40px; color: var(--purple-light);">Joni - Purple Octopus AI (6 Poses)</h3>
+                <div class="gallery">
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/joni/joni_1_appearing.png')">
+                        <img src="assets/characters/joni/joni_1_appearing.png" alt="Joni Appearing">
+                        <div class="gallery-label">1. Appearing</div>
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/joni/joni_2_teaching.png')">
+                        <img src="assets/characters/joni/joni_2_teaching.png" alt="Joni Teaching">
+                        <div class="gallery-label">2. Teaching</div>
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/joni/joni_3_pointing.png')">
+                        <img src="assets/characters/joni/joni_3_pointing.png" alt="Joni Pointing">
+                        <div class="gallery-label">3. Pointing</div>
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/joni/joni_4_encouraging.png')">
+                        <img src="assets/characters/joni/joni_4_encouraging.png" alt="Joni Encouraging">
+                        <div class="gallery-label">4. Encouraging</div>
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/joni/joni_5_cheering.png')">
+                        <img src="assets/characters/joni/joni_5_cheering.png" alt="Joni Cheering">
+                        <div class="gallery-label">5. Cheering</div>
+                    </div>
+                    <div class="gallery-item" onclick="openLightbox('assets/characters/joni/joni_6_celebrating.png')">
+                        <img src="assets/characters/joni/joni_6_celebrating.png" alt="Joni Celebrating">
+                        <div class="gallery-label">6. Celebrating</div>
+                    </div>
+                </div>
+
+                <div class="info-card" style="margin-top: 40px;">
+                    <h3>Character Descriptions</h3>
+                    <p><strong>Tom:</strong> 8-10 years old. Messy brown hair, warm brown eyes, bright blue t-shirt with game controller icon. Expressive face - wears emotions openly. Enthusiastic but gets easily frustrated.</p>
+                    <p style="margin-top: 15px;"><strong>Joni:</strong> Vibrant purple octopus with gradient body. BIG expressive blue anime-style eyes. 8 tentacles for gestures. Friendly, approachable design with slight glow/shimmer (digital/magical feel). Encouraging, wise, playful personality.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 3: Music Production -->
+        <div class="stage">
+            <div class="stage-header" onclick="toggleStage(this)">
+                <div class="stage-title">
+                    <span class="stage-icon">🎵</span>
+                    <h2>Stage 3: Background Music</h2>
+                </div>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="stage-content">
+                <div class="info-card">
+                    <h3>Music Production Specs</h3>
+                    <ul>
+                        <li><strong>Tool:</strong> Sonauto AI Music Generator</li>
+                        <li><strong>Style:</strong> Uplifting orchestral/electronic hybrid</li>
+                        <li><strong>Mood:</strong> Gaming-inspired, heroic, heartwarming</li>
+                        <li><strong>Duration:</strong> 2:17 (full track) - trimmed for 60s film</li>
+                        <li><strong>File Size:</strong> 2.2 MB (MP3)</li>
+                        <li><strong>Cost:</strong> Free (Sonauto free tier)</li>
+                    </ul>
+                </div>
+
+                <div style="margin-top: 30px; background: var(--bg-hover); padding: 30px; border-radius: 12px;">
+                    <h3 style="color: var(--purple-light); margin-bottom: 20px;">🎧 Background Music Track</h3>
+                    <audio controls style="width: 100%;">
+                        <source src="assets/audio/music/tom_joni_bgm.mp3" type="audio/mpeg">
+                        Your browser does not support the audio element.
+                    </audio>
+                    <p style="margin-top: 15px; color: var(--text-secondary); font-size: 0.9rem;">
+                        This uplifting track builds from gentle introduction through training montage energy to triumphant celebration. 
+                        Mixed at -15dB in final film to support dialogue without overpowering it.
+                    </p>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <a href="assets/audio/music/tom_joni_bgm.mp3" download class="btn btn-download">
+                        🎵 Download Background Music (MP3)
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 4: Voice & Dialogue -->
+        <div class="stage">
+            <div class="stage-header" onclick="toggleStage(this)">
+                <div class="stage-title">
+                    <span class="stage-icon">🎤</span>
+                    <h2>Stage 4: Voice Production & Dialogue</h2>
+                </div>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="stage-content">
+                <div class="info-card">
+                    <h3>Voice Production Specs</h3>
+                    <ul>
+                        <li><strong>Tool:</strong> ElevenLabs TTS API (eleven_multilingual_v2)</li>
+                        <li><strong>Language:</strong> Hebrew (עברית)</li>
+                        <li><strong>Total Clips:</strong> 13 dialogue MP3 files</li>
+                        <li><strong>Success Rate:</strong> 100% (all generated successfully)</li>
+                        <li><strong>Tom Voice:</strong> Charlie (young male, energetic)</li>
+                        <li><strong>Joni Voice:</strong> Mosh Ben Ari clone (warm Israeli singer)</li>
+                        <li><strong>Cost:</strong> ~$0.65-0.85</li>
+                    </ul>
+                </div>
+
+                <h3 style="margin-top: 30px; color: var(--purple-light);">Scene 1: The Defeat (0:00-0:10)</h3>
+                <div class="audio-grid">
+                    <div class="audio-item">
+                        <h4>Tom - "Ughhh! Again?!"</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_01_tom.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "אוףףף! שוב?!" | Timing: 0:08 | Emotion: Frustrated, defeated
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px; color: var(--purple-light);">Scene 2: Joni Appears (0:10-0:23)</h3>
+                <div class="audio-grid">
+                    <div class="audio-item">
+                        <h4>Joni - "Hey Tom! I saw that..."</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_02_joni_01.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "היי טום! ראיתי את זה. אבל אתה יודע מה?" | Timing: 0:12 | Emotion: Warm, encouraging
+                        </div>
+                    </div>
+                    <div class="audio-item">
+                        <h4>Tom - "What?"</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_02_tom.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "מה?" | Timing: 0:17 | Emotion: Deflated, curious
+                        </div>
+                    </div>
+                    <div class="audio-item">
+                        <h4>Joni - "Every great gamer fails..."</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_02_joni_02.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "כל גיימר מעולה נכשל המון פעמים! בוא, אני אלמד אותך טריק." | Timing: 0:18-0:22 | Emotion: Excited, motivating
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px; color: var(--purple-light);">Scene 3: Training Montage (0:23-0:37)</h3>
+                <div class="audio-grid">
+                    <div class="audio-item">
+                        <h4>Joni - "Now! Jump... now roll..."</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_03_joni_01.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "עכשיו! קפוץ... עכשיו התגלגל... מושלם!" | Timing: 0:25-0:29 | Emotion: Instructive, encouraging
+                        </div>
+                    </div>
+                    <div class="audio-item">
+                        <h4>Tom - "Like this?"</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_03_tom_01.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "ככה?" | Timing: 0:30 | Emotion: Concentrated, focused
+                        </div>
+                    </div>
+                    <div class="audio-item">
+                        <h4>Joni - "Exactly! Again!"</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_03_joni_02.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "בדיוק! עוד פעם!" | Timing: 0:31-0:33 | Emotion: Supportive, energetic
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px; color: var(--purple-light);">Scene 4: The Victory (0:37-0:50)</h3>
+                <div class="audio-grid">
+                    <div class="audio-item">
+                        <h4>Tom - "Come on... YES!!!"</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_04_tom.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "יאללה... יאללה... כן! כן! כן!!!" | Timing: 0:40-0:48 | Emotion: Intense focus → triumphant
+                        </div>
+                    </div>
+                    <div class="audio-item">
+                        <h4>Joni - "You did it, Tom!"</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_04_joni.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "עשית את זה טום!" | Timing: 0:49 | Emotion: Cheering, proud
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px; color: var(--purple-light);">Scene 5: Celebration (0:50-1:00)</h3>
+                <div class="audio-grid">
+                    <div class="audio-item">
+                        <h4>Tom - "Thank you, Joni!"</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_05_tom.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "תודה ג'וני! אתה החבר הכי טוב!" | Timing: 0:52-0:54 | Emotion: Ecstatic, heartfelt
+                        </div>
+                    </div>
+                    <div class="audio-item">
+                        <h4>Joni - "Always together, Tom"</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_05_joni.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "תמיד ביחד, טום. זה מה שחברים עושים!" | Timing: 0:55-0:57 | Emotion: Warm, wise
+                        </div>
+                    </div>
+                    <div class="audio-item">
+                        <h4>Both - "LEVEL UP!" (Tom)</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_05_both_tom.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "לֶוֶל אַפ!" | Timing: 0:58 | Emotion: Triumphant (mixed together)
+                        </div>
+                    </div>
+                    <div class="audio-item">
+                        <h4>Both - "LEVEL UP!" (Joni)</h4>
+                        <audio controls>
+                            <source src="assets/audio/voices/scene_05_both_joni.mp3" type="audio/mpeg">
+                        </audio>
+                        <div class="audio-meta">
+                            Hebrew: "לֶוֶל אַפ!" | Timing: 0:58 | Emotion: Triumphant (mixed together)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 5: Video Scenes -->
+        <div class="stage">
+            <div class="stage-header" onclick="toggleStage(this)">
+                <div class="stage-title">
+                    <span class="stage-icon">🎬</span>
+                    <h2>Stage 5: Video Scene Generation</h2>
+                </div>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="stage-content">
+                <div class="info-card">
+                    <h3>Video Generation Specs</h3>
+                    <ul>
+                        <li><strong>Tool:</strong> Runway Gen-3 Alpha Turbo</li>
+                        <li><strong>Method:</strong> Image-to-video from character references</li>
+                        <li><strong>Total Scenes:</strong> 5 video clips</li>
+                        <li><strong>Resolution:</strong> 1280×768 (landscape)</li>
+                        <li><strong>Duration per Scene:</strong> ~10 seconds each</li>
+                        <li><strong>Style:</strong> Comic-book aesthetic with halftone shading</li>
+                        <li><strong>Cost:</strong> ~$5</li>
+                        <li><strong>Generation Time:</strong> ~5 minutes total</li>
+                    </ul>
+                </div>
+
+                <div class="video-grid">
+                    <div class="video-item">
+                        <h4>Scene 1: The Defeat (0:00-0:10)</h4>
+                        <video controls>
+                            <source src="assets/video/scenes/scene_01_losing.mp4" type="video/mp4">
+                        </video>
+                        <div class="video-description">
+                            Tom sits at gaming desk, frustrated after losing. Throws hands up in disappointment as 'GAME OVER' flashes on screen. Comic panel framing with action lines and dramatic lighting.
+                        </div>
+                    </div>
+
+                    <div class="video-item">
+                        <h4>Scene 2: Joni Appears (0:10-0:23)</h4>
+                        <video controls>
+                            <source src="assets/video/scenes/scene_02_joni_appears.mp4" type="video/mp4">
+                        </video>
+                        <div class="video-description">
+                            Purple octopus Joni materializes with magical sparkles and shimmer effects. Tentacles unfurl gracefully with gentle whoosh. Big blue eyes full of kindness, warm purple glow.
+                        </div>
+                    </div>
+
+                    <div class="video-item">
+                        <h4>Scene 3: Teaching Moment (0:23-0:37)</h4>
+                        <video controls>
+                            <source src="assets/video/scenes/scene_03_teaching.mp4" type="video/mp4">
+                        </video>
+                        <div class="video-description">
+                            Close-up comic-book panel style. Joni's purple tentacle pointing at gaming screen, teaching Tom strategies. Tom listening intently with focused expression. POW! PERFECT! effects.
+                        </div>
+                    </div>
+
+                    <div class="video-item">
+                        <h4>Scene 4: The Victory (0:37-0:50)</h4>
+                        <video controls>
+                            <source src="assets/video/scenes/scene_04_winning.mp4" type="video/mp4">
+                        </video>
+                        <div class="video-description">
+                            Tom playing confidently with determined focus, executing perfect moves. Joni cheering enthusiastically with waving tentacles. POW! BOOM! SLASH! comic victory effects burst around screen.
+                        </div>
+                    </div>
+
+                    <div class="video-item">
+                        <h4>Scene 5: Celebration (0:50-1:00)</h4>
+                        <video controls>
+                            <source src="assets/video/scenes/scene_05_celebrating.mp4" type="video/mp4">
+                        </video>
+                        <div class="video-description">
+                            Tom and Joni jumping together in joyful victory. High-five moment with hand meeting tentacle creating rainbow burst. BOOM! celebration effect, confetti, stars, hearts floating. Vibrant purple/blue gradient.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card" style="margin-top: 30px;">
+                    <h3>⚠️ Production Notes</h3>
+                    <p><strong>Duration Adjustments:</strong> Runway Gen-3 generated fixed 10-second clips. Screenplay calls for variable durations (Scene 2: 13s, Scene 3: 14s, Scene 4: 13s). Final edit used audio pacing to manage timing.</p>
+                    <p style="margin-top: 10px;"><strong>Character Consistency:</strong> Image-to-video method maintained visual consistency across all scenes. Tom's brown hair/blue t-shirt and Joni's purple octopus design remain consistent.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 6: Final Film -->
+        <div class="stage">
+            <div class="stage-header" onclick="toggleStage(this)">
+                <div class="stage-title">
+                    <span class="stage-icon">🎉</span>
+                    <h2>Stage 6: Final Film Assembly</h2>
+                </div>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="stage-content">
+                <div class="info-card">
+                    <h3>Final Assembly Specs</h3>
+                    <ul>
+                        <li><strong>Tool:</strong> FFmpeg (video/audio processing)</li>
+                        <li><strong>Process:</strong> Concatenate 5 scenes + mix 14 audio tracks</li>
+                        <li><strong>Duration:</strong> Exactly 60.00 seconds</li>
+                        <li><strong>Resolution:</strong> 1280×768 (H.264 + AAC)</li>
+                        <li><strong>File Size:</strong> 32 MB</li>
+                        <li><strong>Quality:</strong> High (4357 kb/s total bitrate)</li>
+                        <li><strong>Audio:</strong> 13 dialogue clips + 1 BGM track perfectly synced</li>
+                    </ul>
+                </div>
+
+                <div class="final-film">
+                    <h3 style="color: var(--yellow-accent); margin-bottom: 20px; font-size: 1.8rem;">
+                        🎬 Tom & Joni: Level Up! - Complete Film
+                    </h3>
+                    <video controls>
+                        <source src="assets/video/final/tom_and_joni_level_up.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <p style="margin-top: 20px; color: var(--text-secondary); font-size: 1.1rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+                        A 60-second Hebrew-language animated short about friendship, perseverance, and learning together. 
+                        Young gamer Tom faces defeat, magical AI friend Joni appears to help, and through teamwork they achieve victory!
+                    </p>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <a href="assets/video/final/tom_and_joni_level_up.mp4" download class="btn" style="margin-right: 15px;">
+                        🎬 Download Final Film (MP4 - 32MB)
+                    </a>
+                    <a href="assets/docs/production-notes.md" download class="btn btn-download">
+                        📋 Download Production Notes
+                    </a>
+                </div>
+
+                <h3 style="margin-top: 50px; color: var(--purple-light); text-align: center;">Production Summary</h3>
+                <div class="cost-grid">
+                    <div class="cost-item">
+                        <div class="tool">Screenplay</div>
+                        <div class="price">$0</div>
+                    </div>
+                    <div class="cost-item">
+                        <div class="tool">Flux Pro (Characters)</div>
+                        <div class="price">$1-2</div>
+                    </div>
+                    <div class="cost-item">
+                        <div class="tool">Sonauto (Music)</div>
+                        <div class="price">$0</div>
+                    </div>
+                    <div class="cost-item">
+                        <div class="tool">ElevenLabs (Voices)</div>
+                        <div class="price">$0.70</div>
+                    </div>
+                    <div class="cost-item">
+                        <div class="tool">Runway Gen-3 (Video)</div>
+                        <div class="price">$5</div>
+                    </div>
+                    <div class="cost-item">
+                        <div class="tool">FFmpeg (Assembly)</div>
+                        <div class="price">$0</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px; padding: 30px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2)); border-radius: 12px;">
+                    <div style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 10px;">Total Production Cost</div>
+                    <div style="font-size: 3rem; font-weight: bold; color: var(--yellow-accent);">~$6.70 - $7.70</div>
+                    <div style="font-size: 1.2rem; color: var(--text-secondary); margin-top: 10px;">Production Time: ~1.5 hours</div>
+                </div>
+
+                <div class="info-card" style="margin-top: 40px;">
+                    <h3>🎯 What Went Well</h3>
+                    <ul>
+                        <li>✅ Screenplay: Clear structure, emotional arc, perfect 60s timing</li>
+                        <li>✅ Character Design: Flux Pro delivered expressive, consistent characters</li>
+                        <li>✅ Music: Sonauto generated perfect uplifting track on first try</li>
+                        <li>✅ Voices: ElevenLabs 100% success rate, natural Hebrew delivery</li>
+                        <li>✅ Video: Runway Gen-3 maintained comic-book aesthetic across all scenes</li>
+                        <li>✅ Assembly: FFmpeg successfully mixed 14 audio tracks with video</li>
+                    </ul>
+                </div>
+
+                <div class="info-card" style="margin-top: 20px; border-left-color: var(--yellow-accent);">
+                    <h3>⚠️ What Could Be Improved</h3>
+                    <ul>
+                        <li>Subtitles: English subtitles not embedded (Hebrew only)</li>
+                        <li>Sound Effects: Comic-book SFX (POW!, BOOM!) not added</li>
+                        <li>Scene Timing: Variable scene lengths compressed to 10s each</li>
+                        <li>Lip Sync: Character mouths don't move (image-to-video limitation)</li>
+                        <li>Interactive Elements: No clickable chapters or hotspots</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close">&times;</span>
+        <img id="lightbox-img" src="" alt="Lightbox Image">
+    </div>
+
+    <script>
+        // Toggle stage expansion
+        function toggleStage(header) {
+            const stage = header.parentElement;
+            stage.classList.toggle('collapsed');
+        }
+
+        // Initialize - collapse all stages except header (none initially)
+        document.addEventListener('DOMContentLoaded', function() {
+            const stages = document.querySelectorAll('.stage');
+            stages.forEach(stage => {
+                stage.classList.add('collapsed');
+            });
+        });
+
+        // Lightbox
+        function openLightbox(imageSrc) {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            lightboxImg.src = imageSrc;
+            lightbox.classList.add('active');
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('active');
+        }
+
+        // Close lightbox on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+    </script>
+</body>
+</html>
